@@ -51,8 +51,9 @@ defmodule GracefulStop.Handler do
     {:ok, state |> set_status(:stopping)}
   end
 
-  def handle_event(_signal, state) do
-    {:ok, state}
+  # Keep OTP's default behaviour for all other signals (SIGQUIT and SIGUSR1 halt the VM).
+  def handle_event(signal, state) do
+    :erl_signal_handler.handle_event(signal, state)
   end
 
   def handle_info(:resume, state) do
